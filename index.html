@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Feen — Demo</title>
+  <meta name="description" content="Feen demo: glass UI, map, live location, and WhatsApp contact." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%234aa3ff' d='M32 4c11 0 20 9 20 20 0 15-20 36-20 36S12 39 12 24C12 13 21 4 32 4zm0 12a8 8 0 100 16 8 8 0 000-16z'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="./config.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb o1"></div>
+    <div class="orb o2"></div>
+    <div class="orb o3"></div>
+  </div>
+
+  <main class="shell">
+    <header class="topbar glass">
+      <div class="brand brand-center">
+        <div class="pin" aria-hidden="true"></div>
+        <div class="brand-text center">
+          <div class="brand-name">Feen</div>
+          <div class="brand-sub">اعرف المكان قبل ما تروح</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="themeBtn" class="chip" type="button" title="تغيير الوضع">
+          <span class="chip-ico" aria-hidden="true">☾</span>
+          <span id="themeLabel">داكن</span>
+        </button>
+        <button id="authBtn" class="chip primary" type="button" title="تسجيل الدخول">تسجيل الدخول</button>
+        <a class="chip" href="#contact" title="تواصل معنا">تواصل معنا</a>
+      </div>
+    </header>
+
+    <section class="hero glass">
+      <h1>اكتشف أحسن الأماكن حواليك</h1>
+      <p class="muted">
+        تجربة “زجاجية” مرتّبة + خريطة واضحة + تحديد موقعك لايف.
+        ده ديمو جاهز للعرض والتطوير.
+      </p>
+
+      <div class="row">
+        <label class="field glass-soft" for="q">
+          <span class="field-ico" aria-hidden="true">🔎</span>
+          <input id="searchInput" placeholder="ابحث عن مكان… (تجريبي)" autocomplete="off" />
+        </label>
+
+        <div class="btns">
+          <button id="openMapBtn" class="btn primary" type="button">
+            <span class="ico" aria-hidden="true">📍</span>
+            موقعي الآن
+          </button>
+          <button id="liveBtn" class="btn" type="button">
+            <span class="ico" aria-hidden="true">🛰️</span>
+            لايف لوكيشن
+          </button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat glass-soft"><div class="n" id="acc">—</div><div class="t">دقة الموقع</div></div>
+        <div class="stat glass-soft"><div class="n" id="coords">—</div><div class="t">الإحداثيات</div></div>
+        <div class="stat glass-soft"><div class="n" id="status">جاهز</div><div class="t">الحالة</div></div>
+      </div>
+    
+    <section class="glass">
+      <h2 class="section-title">اقتراحات سريعة</h2>
+      <p class="section-sub">أماكن تجريبية للعرض. تقدر تبحث، تفتح على الخريطة، وتشوف التفاصيل.</p>
+      <div id="featured" class="featured"></div>
+      <div class="kpi" style="margin-top:12px">
+        <div class="pill">فلترة حسب القسم</div>
+        <div class="pill">تقييمات تجريبية</div>
+        <div class="pill">فتح على الخريطة</div>
+      </div>
+    </section>
+
+    <section class="glass">
+      <div class="row" style="justify-content:space-between; align-items:flex-end">
+        <div>
+          <h2 class="section-title">الأقسام</h2>
+          <p class="section-sub">اختار قسم علشان يظهرلك الأماكن الخاصة بيه.</p>
+        </div>
+        <div class="row" style="gap:8px">
+          <button id="filterAll" class="chip primary" type="button">الكل</button>
+          <button id="addPlaceBtn" class="chip" type="button">إضافة مكان</button>
+        </div>
+      </div>
+      <div id="categories" class="cards"></div>
+    </section>
+
+    <section class="glass">
+      <div class="row" style="justify-content:space-between; align-items:flex-end">
+        <div>
+          <h2 class="section-title">الأماكن</h2>
+          <p class="section-sub" id="placesHint">اضغط على أي كارت علشان يفتح على الخريطة.</p>
+        </div>
+        <div class="row" style="gap:8px">
+          <span class="badge glass-soft"><span class="bico" aria-hidden="true">★</span> <span id="countText">0</span></span>
+          <span class="badge glass-soft"><span class="bico" aria-hidden="true">📌</span> Pins</span>
+        </div>
+      </div>
+      <div id="places" class="cards"></div>
+    </section>
+
+    <!-- Add place modal -->
+    <div id="addModal" class="auth-modal" aria-hidden="true">
+      <div class="modal-back" data-close="1"></div>
+      <div class="modal glass modal">
+        <button class="close" type="button" data-close="1">×</button>
+        <h3 style="margin:4px 0 8px">إضافة مكان (تجريبي)</h3>
+        <p class="muted" style="margin:0 0 12px">المكان هيتحفظ محليًا على جهازك (LocalStorage) في الديمو.</p>
+        <div class="row">
+          <label class="field glass-soft" style="flex:1">
+            <span class="field-ico" aria-hidden="true">🏷️</span>
+            <input id="pName" placeholder="اسم المكان" />
+          </label>
+          <select id="pCat" class="chip" style="height:44px">
+            <option value="Restaurants">مطاعم</option>
+            <option value="Cafés">كافيهات</option>
+            <option value="Gyms">جيم</option>
+            <option value="Clinics">عيادات</option>
+            <option value="Shops">محلات</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="field glass-soft" style="flex:1">
+            <span class="field-ico" aria-hidden="true">📍</span>
+            <input id="pAddr" placeholder="العنوان (اختياري)" />
+          </label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="field glass-soft" style="flex:1">
+            <span class="field-ico" aria-hidden="true">📝</span>
+            <input id="pDesc" placeholder="وصف قصير (اختياري)" />
+          </label>
+        </div>
+        <div class="row" style="margin-top:12px; justify-content:flex-end">
+          <button class="btn" type="button" data-close="1">إلغاء</button>
+          <button id="savePlace" class="btn primary" type="button">حفظ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auth modal -->
+    <div id="authModal" class="auth-modal" aria-hidden="true">
+      <div class="modal-back" data-close="1"></div>
+      <div class="modal glass modal">
+        <button class="close" type="button" data-close="1">×</button>
+        <h3 style="margin:4px 0 8px">تسجيل الدخول</h3>
+        <p class="muted" style="margin:0 0 12px">الديمو جاهز. لو فعلّت Supabase تقدر تعمل تسجيل بالجيميل.</p>
+        <div class="auth-buttons">
+          <button id="googleLogin" class="btn primary" type="button">Google</button>
+          <button id="logoutBtn" class="btn" type="button" style="display:none">Logout</button>
+        </div>
+        <div class="notice">
+          لو زرار Google مش بيشتغل: ده معناه إن Supabase URL/Key مش متحطوطين أو Google Provider لسه مش متفعل.
+        </div>
+      </div>
+    </div>
+</section>
+
+    <section id="mapWrap" class="map-card glass">
+      <div class="map-head">
+        <div>
+          <h2>الخريطة</h2>
+          <p class="muted">هنا هتظهر الخريطة + علامتك + (اختياري) تتبّع لايف.</p>
+        </div>
+        <div class="badges">
+          <span class="badge glass-soft"><span class="bico" aria-hidden="true">🗺️</span> Map</span>
+          <span class="badge glass-soft"><span class="bico" aria-hidden="true">📡</span> Live</span>
+          <span class="badge glass-soft"><span class="bico" aria-hidden="true">🧊</span> Glass</span>
+        </div>
+      </div>
+
+      <div id="map" class="map" role="application" aria-label="خريطة تفاعلية"></div>
+
+      <div class="map-foot muted">
+        لو المتصفح سأل عن الإذن بالموقع: اختار <b>Allow</b>.
+        على الموبايل الأفضل تفتحها من HTTPS (Vercel/Netlify) علشان الـ GPS يشتغل.
+      </div>
+    </section>
+
+    <section id="contact" class="contact glass">
+      <div class="contact-inner">
+        <div>
+          <h2>تواصل معنا</h2>
+          <p class="muted">لو عندك سؤال أو عايز تضيف مكان — ابعتلنا على واتساب.</p>
+        </div>
+        <a class="btn whatsapp" id="waBtn" target="_blank" rel="noopener">
+          <span class="ico" aria-hidden="true">💬</span>
+          واتساب
+        </a>
+      </div>
+      <div class="tiny muted">رقم التواصل: <b dir="ltr">01278214028</b></div>
+    </section>
+
+    <footer class="footer muted">
+      <span>Feen © 2026</span>
+      <span class="dot">•</span>
+      <span>Demo UI</span>
+      <span class="dot">•</span>
+      <span>Map + Live Location</span>
+    </footer>
+  </main>
+</body>
+</html>
